@@ -108,3 +108,9 @@ NOMAD_BASE_URL=https://<oasis>/api/v1 NOMAD_MCP_DEFAULT_PAT=<pat> python tests/s
 It covers the tool listing and annotations, a live search with pagination, the
 raw-file path, error handling for unknown ids, the registration flow (including
 a refused key), and token integrity.
+
+## License
+
+MIT, see `LICENSE`.
+
+The tools follow NOMAD's own OpenAPI document; no NOMAD source code is vendored here.
