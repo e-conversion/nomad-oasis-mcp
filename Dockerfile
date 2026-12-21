@@ -10,12 +10,9 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
-
-COPY src /app/src
 COPY pyproject.toml /app/pyproject.toml
-RUN pip install --no-cache-dir --no-deps -e /app
+COPY src /app/src
+RUN pip install --no-cache-dir /app
 
 # The container runs unprivileged and writes nothing.
 RUN useradd --system --uid 10001 --create-home nomad \
