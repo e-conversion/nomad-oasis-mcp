@@ -10,7 +10,7 @@ import json
 import logging
 import time
 from collections import defaultdict, deque
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from urllib.parse import quote
 
 from mcp.server.mcpserver import Context, MCPServer
@@ -191,7 +191,7 @@ async def search_entries(
         ),
     ] = None,
     owner: Annotated[
-        str,
+        Literal["visible", "public", "user", "all"],
         Field(
             description=(
                 "Whose entries: 'visible' (default — public plus what the "
@@ -299,7 +299,8 @@ async def list_uploads(
     ctx: Context,
     upload_name: Annotated[str, Field(description="Filter by upload name (substring).")] = "",
     is_published: Annotated[
-        str, Field(description="Filter: true, false, or empty for both.")
+        Literal["", "true", "false"],
+        Field(description="Filter: true, false, or empty for both."),
     ] = "",
     process_status: Annotated[
         str, Field(description="Filter by processing status, e.g. SUCCESS or FAILURE.")
@@ -489,7 +490,8 @@ async def search_quantities(
         str, Field(description="Data type filter, e.g. str, float, int.")
     ] = "",
     aggregatable: Annotated[
-        str, Field(description="true, false, or empty for both.")
+        Literal["", "true", "false"],
+        Field(description="true, false, or empty for both."),
     ] = "",
     page_size: Annotated[int, Field(description="Quantities per page.", ge=1, le=200)] = 20,
 ) -> Any:
@@ -579,7 +581,8 @@ async def get_structure(
         ),
     ] = "run/0/system/0",
     format: Annotated[
-        str, Field(description="File format: cif (default), xyz, or pdb.")
+        Literal["cif", "xyz", "pdb"],
+        Field(description="File format: cif (default), xyz, or pdb."),
     ] = "cif",
 ) -> Any:
     """Build and retrieve an atomistic structure file from data within an entry."""
