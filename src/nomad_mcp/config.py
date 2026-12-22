@@ -26,13 +26,14 @@ class Settings:
     default_pat: str = field(
         default_factory=lambda: os.environ.get("NOMAD_MCP_DEFAULT_PAT", "").strip()
     )
-    # with a default PAT configured, an unauthenticated call uses it
+    # true would let unauthenticated callers read with the deployment PAT when
+    # one is configured; off by default
     anonymous: bool = field(
-        default_factory=lambda: _flag("NOMAD_MCP_ALLOW_ANONYMOUS", True)
+        default_factory=lambda: _flag("NOMAD_MCP_ALLOW_ANONYMOUS", False)
     )
-    # refuse callers without any credential at all
+    # callers need a credential unless a deployment explicitly opts out
     require_token: bool = field(
-        default_factory=lambda: _flag("NOMAD_MCP_REQUIRE_TOKEN", False)
+        default_factory=lambda: _flag("NOMAD_MCP_REQUIRE_TOKEN", True)
     )
     # HMAC secret for the registration tokens
     jwt_secret: str = field(

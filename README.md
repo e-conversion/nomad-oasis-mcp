@@ -47,10 +47,10 @@ Three ways in, in order of precedence:
    base URL, the API key, and the selected tools. Nothing is stored server-side.
 2. **A bare NOMAD personal access token** in the same two places — used
    directly against this deployment's NOMAD.
-3. **Nothing** — the call runs as the deployment's own PAT
-   (`NOMAD_MCP_DEFAULT_PAT`), read-only. That is what makes the server
-   *autoconnected* for callers that never register: they get read access to
-   whatever that PAT can see, and nothing more.
+3. **Nothing** — refused with HTTP 401 by default (`NOMAD_MCP_REQUIRE_TOKEN`).
+   Only when a deployment sets `NOMAD_MCP_ALLOW_ANONYMOUS=true` does the call
+   run as the deployment's own PAT (`NOMAD_MCP_DEFAULT_PAT`), read-only — for
+   callers that never register, getting whatever that PAT can see.
 
 The credential is never logged, never echoed in an error message, and never
 written to disk.
@@ -72,9 +72,9 @@ are `https://<host>/nm/mcp` and `https://<host>/nm/register`.
 |---|---|---|
 | `NOMAD_BASE_URL` | `https://nomad-lab.eu/prod/v1/api/v1` | NOMAD API to talk to |
 | `NOMAD_GUI_URL` | central NOMAD GUI | Template for entry links |
-| `NOMAD_MCP_DEFAULT_PAT` | empty | Deployment PAT used when a caller sends no credential |
-| `NOMAD_MCP_ALLOW_ANONYMOUS` | `true` | `false` serves unauthenticated callers public data only |
-| `NOMAD_MCP_REQUIRE_TOKEN` | `false` | `true` refuses callers without a credential |
+| `NOMAD_MCP_DEFAULT_PAT` | empty | Deployment PAT used when a caller sends no credential (only when anonymous access is enabled) |
+| `NOMAD_MCP_ALLOW_ANONYMOUS` | `false` | `true` serves unauthenticated callers read-only with the deployment PAT |
+| `NOMAD_MCP_REQUIRE_TOKEN` | `true` | `false` lets callers without a credential through |
 | `MCP_JWT_SECRET` | — | HMAC secret for registration tokens (shared with the other proxies) |
 | `MCP_TOKEN_EXPIRY_DAYS` | `30` | Lifetime of a registration token |
 | `NOMAD_MCP_MAX_RESPONSE_CHARS` | `60000` | Responses above this are truncated with a note |

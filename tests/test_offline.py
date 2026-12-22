@@ -22,6 +22,10 @@ import httpx
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 os.environ.setdefault("MCP_JWT_SECRET", "pytest-secret-not-a-deployment")
+# The surface test below connects without a token; the production defaults
+# (require_token=True, anonymous=False) are checked in their own test.
+os.environ.setdefault("NOMAD_MCP_ALLOW_ANONYMOUS", "1")
+os.environ.setdefault("NOMAD_MCP_REQUIRE_TOKEN", "0")
 
 from mcp import ClientSession  # noqa: E402
 from mcp.client.streamable_http import streamable_http_client  # noqa: E402
@@ -39,7 +43,13 @@ def _free_port() -> int:
         return int(sock.getsockname()[1])
 
 
+_BASE: str | None = None
+
+
 def _start_app() -> str:
+    global _BASE
+    if _BASE is not None:
+        return _BASE
     import uvicorn
 
     from nomad_mcp.app import app
@@ -51,6 +61,7 @@ def _start_app() -> str:
     for _ in range(60):
         try:
             if httpx.get(f"{base}/health", timeout=2).status_code == 200:
+                _BASE = base
                 return base
         except Exception:  # noqa: BLE001
             time.sleep(0.25)
@@ -101,3 +112,27 @@ def test_tool_surface_and_schemas() -> None:
     assert enum_of("get_structure", "format") == ["cif", "xyz", "pdb"]
     page_size = tools["search_entries"].input_schema["properties"]["page_size"]
     assert page_size.get("maximum") == 100 and page_size.get("minimum") == 1
+
+
+def test_secure_defaults_require_a_token(monkeypatch) -> None:
+    """A fresh deployment refuses token-less callers unless it opts out."""
+    from dataclasses import replace
+
+    from nomad_mcp.config import Settings
+
+    for var in ("NOMAD_MCP_ALLOW_ANONYMOUS", "NOMAD_MCP_REQUIRE_TOKEN"):
+        monkeypatch.delenv(var, raising=False)
+    defaults = Settings()
+    assert defaults.require_token is True
+    assert defaults.anonymous is False
+
+    from nomad_mcp import app as app_module
+
+    monkeypatch.setattr(app_module, "settings",
+                        replace(app_module.settings, require_token=True, anonymous=False))
+    base = _start_app()
+    r = httpx.post(f"{base}/mcp",
+                   json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+                   headers={"Accept": "application/json, text/event-stream"},
+                   timeout=10)
+    assert r.status_code == 401
