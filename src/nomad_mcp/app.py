@@ -74,7 +74,7 @@ async def health(_: Request) -> JSONResponse:
         {
             "status": "ok",
             "server": "nomad-mcp",
-            "version": "0.1.0",
+            "version": "0.2.0",
             "default_pat": bool(settings.default_pat),
             "base_url": settings.base_url,
             "tools": len(server.tool_names()),

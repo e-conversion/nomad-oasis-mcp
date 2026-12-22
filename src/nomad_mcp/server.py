@@ -36,7 +36,7 @@ class NomadMCPServer(MCPServer):
 mcp = NomadMCPServer(
     name="nomad",
     title="NOMAD",
-    version="0.1.0",
+    version="0.2.0",
     instructions=(
         "Read-only access to NOMAD, the materials-science data platform. "
         "Search published entries, read an entry's archive, browse uploads "

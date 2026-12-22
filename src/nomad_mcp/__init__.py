@@ -6,4 +6,4 @@ half of it: search entries, read archives, browse uploads and datasets,
 inspect metainfo and schemas, fetch structures. Nothing here writes.
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
